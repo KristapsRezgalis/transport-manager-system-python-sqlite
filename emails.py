@@ -105,6 +105,7 @@ def send_transport_offer(nr, data):
 
     mail.Display()
 
+# Function to generate e-mail for a forwarder - this confirms a cargo for them - a forwarder transport order is attached
 def send_email(to, data, nr, attachments=None):   #cc=None, attachments=None
     outlook = win32.Dispatch('outlook.application')
     mail = outlook.CreateItem(0)  # 0 = olMailItem
@@ -168,7 +169,7 @@ def send_email(to, data, nr, attachments=None):   #cc=None, attachments=None
         
         <tr>
             <td><b>Krava:</b></td>
-            <td>{data.get('pallets')} pallets, {data.get('weight')} kg</td>
+            <td>{data.get('pallets')} {'pallets' if int(data.get('pallets')) > 1 else 'pallet'}, {data.get('weight')} kg</td>
         </tr>
         <tr>
             <td><b>Pārvadātājs:</b></td>
@@ -277,7 +278,7 @@ def send_email_purchase_manager(to, data, nr, attachments=None):
         
         <tr>
             <td><b>Krava:</b></td>
-            <td>{data.get('pallets')} pallets, {data.get('weight')} kg</td>
+            <td>{data.get('pallets')} {'pallets' if int(data.get('pallets')) > 1 else 'pallet'}, {data.get('weight')} kg</td>
         </tr>
         <tr>
             <td><b>Pārvadātājs:</b></td>

@@ -150,24 +150,52 @@ def draw_loading_unloading(pdf, data, y, df_sender_company_address, df_sender_co
     else:
         y = y2
     
-    pdf.drawString(30, y, f"Loading address: {data.get('sender_adr')}")
-    pdf.drawString(310, y, f"Unloading address: {data.get('delivery_adr')}")
-    y -= 12
-
+    # check if sender address name is not more than 35 characters - if it is that it splits the text in multiple lines
+    if len(data.get('sender_adr')) > 35:
+        sender_addr_name = textwrap.wrap(data.get('sender_adr'), width=35)
+        
+        pdf.drawString(30, y, f"Loading address:")
+        sender_addr_field = pdf.beginText(101, y1)
+        for line in sender_addr_name:
+            sender_addr_field.textLine(line)
+        pdf.drawText(sender_addr_field)
+        y1 -= len(sender_addr_name) * 13
+    else:
+        pdf.drawString(30, y, f"Loading address: {data.get('sender_adr')}")
+        y1 -= 12
+    
+    # check if delivery address name is not more than 35 characters - if it is that it splits the text in multiple lines
+    if len(data.get('delivery_adr')) > 35:
+        dellivery_addr_name = textwrap.wrap(data.get('delivery_adr'), width=35)
+        
+        pdf.drawString(30, y, f"Unloading address:")
+        delivery_addr_field = pdf.beginText(390, y2)
+        for line in dellivery_addr_name:
+            delivery_addr_field.textLine(line)
+        pdf.drawText(delivery_addr_field)
+        y2 -= len(dellivery_addr_name) * 13
+    else:
+        pdf.drawString(310, y, f"Unloading address: {data.get('delivery_adr')}")
+        y2 -= 12
+    
     loading_address = [f"{df_sender_company_address['adr_street'].iloc[0]}", f"{df_sender_company_address['adr_city'].iloc[0]}, {df_sender_company_address['adr_post_code'].iloc[0]}", f"{df_sender_company_address['adr_country'].iloc[0]}"]
     unloading_address = [f"{df_delivery_company_address['adr_street'].iloc[0]}", f"{df_delivery_company_address['adr_city'].iloc[0]}, {df_delivery_company_address['adr_post_code'].iloc[0]}", f"{df_delivery_company_address['adr_country'].iloc[0]}"]
 
-    tx_field_address_1 = pdf.beginText(101, y)
+    tx_field_address_1 = pdf.beginText(101, y1)
     for line in loading_address:
         tx_field_address_1.textLine(line)
     pdf.drawText(tx_field_address_1)
     
-    tx_field_address_2 = pdf.beginText(390, y)
+    tx_field_address_2 = pdf.beginText(390, y2)
     for line in unloading_address:
         tx_field_address_2.textLine(line)
     pdf.drawText(tx_field_address_2)
     
-    y -= 40
+    if y1 < y2:
+        y = y1-40
+    else:
+        y = y2-40
+    
     pdf.drawString(30, y, f"Loading hours: {df_sender_company_address['adr_hours'].iloc[0]}")
     pdf.drawString(310, y, f"Unloading hours: {df_delivery_company_address['adr_hours'].iloc[0]}")
     y -= 15
