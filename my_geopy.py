@@ -47,7 +47,6 @@ def get_km(address_1, address_2):
     return f"{distance_km:.0f}"
 
 # Hardcoded addresses from your request for immediate testing
-address_1 = "Tiszafüred, 5350, hungary"
+address_1 = "Sant Boi de Llobregat, 08830, Spain"
 address_2 = "Rīga, LV-1058, Latvia"
-
 #get_km(address_1, address_2)

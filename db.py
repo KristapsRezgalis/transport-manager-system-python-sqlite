@@ -3,6 +3,7 @@ import pandas as pd
 from datetime import datetime
 import tkinter as tk
 from tkinter import filedialog
+from contextlib import closing
 
 DB_FILE = "transport_db.sqlite"
 TABLE_NAME = "transport"
@@ -603,3 +604,26 @@ def save_to_excel():
     else:
         print("Saglabāšana tika atcelta.")
 
+def get_cargo_types():
+    """Gets all possible cargo types from DB and saves them in a list"""
+    query = """
+        SELECT type_name
+        FROM t_cargo_type
+        WHERE type_name IS NOT NULL
+    """
+    with closing(sqlite3.connect(DB_FILE)) as conn:
+        return [row[0] for row in conn.execute(query)]
+    
+def get_order_by_type(cargo_type):
+    """ Return transport orders of the given type or 'All' for all orders """
+    query = "SELECT * FROM transport"
+    params = ()
+    
+    if cargo_type != "All":
+        query += " WHERE order_type = ?"
+        params = (cargo_type,)
+        
+    query += " ORDER BY nr DESC"
+    
+    with closing(sqlite3.connect(DB_FILE)) as conn:
+        return (pd.read_sql(query, conn, params=params))

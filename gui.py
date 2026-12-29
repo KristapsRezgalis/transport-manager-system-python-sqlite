@@ -3,7 +3,7 @@ import pandas as pd
 import os
 
 from datetime import datetime
-from db import create_table, read_all, add_db, edit_db, search_db, delete_db, filter_db, check_login, add_user, return_forwarders, add_forwarder, return_fw_contacts, add_fw_contact, add_company, add_company_contact, add_company_address, return_company, return_company_addresses, return_company_contacts, get_purchase_managers, get_pallet_details, insert_pallet, add_spec_data, check_doc_loc, get_contact_countries, save_contact_countries, save_to_excel
+from db import create_table, read_all, add_db, edit_db, search_db, delete_db, filter_db, check_login, add_user, return_forwarders, add_forwarder, return_fw_contacts, add_fw_contact, add_company, add_company_contact, add_company_address, return_company, return_company_addresses, return_company_contacts, get_purchase_managers, get_pallet_details, insert_pallet, add_spec_data, check_doc_loc, get_contact_countries, save_contact_countries, save_to_excel, get_cargo_types, get_order_by_type
 from pdf import create_order_pdf
 from pdf_order import create_gemoss_specification_PDF
 from stats import generate_diagram
@@ -463,7 +463,7 @@ def entry_modal(title, existing=None, nr=None, login_validation=login_validation
     # fills order modal fields with existing data
     common_rows = [
         [sg.Text("SAP PO Nr:", size=15),           sg.Input(e.get("sap_po", ""),          key="-SAP_PO-",   size=35),
-        sg.Push(), sg.Combo(['Import', 'Gemoss', 'Container', 'Other'], default_value='Import', key='-CMB-ORDER-TYPE-', enable_events=True, readonly=True),
+        sg.Push(), sg.Combo(get_cargo_types(), default_value=e.get("order_type", ""), key='-CMB-ORDER-TYPE-', enable_events=True, readonly=True),
             sg.Button('Files', key="-BTN-OPEN-FILES-", size=10)],
         [sg.HSeparator()],
         [sg.Text("Sender:", size=15),              sg.Combo(company_list, key="-SENDER-", default_value=e.get("sender", ""), readonly=True, size=33, enable_events=True),
@@ -1019,7 +1019,7 @@ def main_menu(login_validation, theme_name):
         sg.Button("Search", key="-BTN-SEARCH-", size=10),
         sg.Button("Exit", key="-BTN-EXIT-", size=10),
         sg.Push(), sg.Button("To Excel", key="-BTN-TO-EXCEL-", size=10),
-        sg.Combo(['All', 'Import', 'Gemoss', 'Container', 'Other'], default_value='Import', key='-CMB-CARGO-TYPE-', enable_events=True, readonly=True)
+        sg.Combo(['All']+get_cargo_types(), default_value='All', key='-CMB-CARGO-TYPE-', enable_events=True, readonly=True)
         ],
         [sg.Text("", key="-STATUS-", size=60, text_color="green")],
         #table_columns,
@@ -1211,6 +1211,7 @@ def main_menu(login_validation, theme_name):
 
     app_window.maximize() 
     
+    # Function to refresh the main dashboard transport order window
     def refresh_table(df, table_key):
         # Pārbaudām, vai DataFrame nav tukšs un vai tajā eksistē kolonna 'nr'
         #if not df.empty and 'nr' in df.columns:
@@ -1270,6 +1271,8 @@ def main_menu(login_validation, theme_name):
     
     app_window.bind("<Control-f>", "-FOCUS_SEARCH-") # used when Ctrl + F is pressed on keyboard to focus search field
     app_window["-SEARCH-"].bind("<Return>", "_RETURN")
+    
+    search_value = ""
     
     while True:
         action, values = app_window.read()
@@ -1354,6 +1357,7 @@ def main_menu(login_validation, theme_name):
 
         # ── Action triggered when Show All button is pressed - shows all data in database
         elif action == "-BTN-ALLDATA-":
+            search_value = ''
             table_key = action[0]
             current_df = read_all('transport', 'nr')
             current_df = current_df.sort_values(by="nr", ascending=False, ignore_index=True)
@@ -1362,6 +1366,7 @@ def main_menu(login_validation, theme_name):
             refresh_table(current_df, "-TABLE-")
             app_window["-SEARCH-"].update("")
             statuss("Showing all records!")
+            app_window["-CMB-CARGO-TYPE-"].update(value="All") 
             
         elif action == "-BTN-ALLDATA-STATISTICS-":
             table_key = action[0]
@@ -1662,11 +1667,16 @@ def main_menu(login_validation, theme_name):
                 }
                 #result = entry_modal(f"Editing record Nr.{nr}", existing, nr, login_validation=login_validation)
                 entry_modal(f"Editing record Nr.{nr}", existing, nr, login_validation=login_validation)
-                
+                """
                 current_df = read_all('transport', 'nr')
                 current_df = current_df.sort_values(by="nr", ascending=False, ignore_index=True)
                 sort_column = "nr"
                 sort_ascending = False
+                """
+                print(search_value)
+                if search_value:
+                    print('search_value = if block entered!')
+                    current_df = search_db(search_value, 'transport')
                 refresh_table(current_df, "-TABLE-")
                 
                 statuss(f"✅ Nr.{nr} updated!")
@@ -1881,6 +1891,13 @@ def main_menu(login_validation, theme_name):
         elif action == "-BTN-CREATE-DIAGRAM-":
             print('-BTN-CREATE-DIAGRAM- was pressed!!!')
             generate_diagram(current_df, values['-STATISTICS-TYPE-'], values['-PERIOD-TYPE-'])
+        
+        # Action when cargo type dashboard value is selected - it filters the transport order according to the selected cargo type or All of them
+        elif action == "-CMB-CARGO-TYPE-":
+            print(f"Dropdown option selected: {values['-CMB-CARGO-TYPE-']}")
+            current_df = get_order_by_type(values["-CMB-CARGO-TYPE-"])
+            refresh_table(current_df, "-TABLE-")
+            statuss(f"Found: {len(current_df)} records")
 
 # Helper function that safely formats a value as a float string, or returns "" if blank/NaN/invalid
 def optional_float_str(value, decimals=2):
