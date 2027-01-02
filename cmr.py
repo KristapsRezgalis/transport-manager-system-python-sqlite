@@ -186,9 +186,9 @@ def draw_start(pdf, y, color):
     pdf.drawString(225, y, "Edible products L:120 W:80 H:240")
     pdf.drawString(475, y, "4000")
     pdf.drawString(525, y, "0.40 ldm")
-    y -= 100
+    y -= 120
     pdf.line(30, y, 565, y)
-    y_middle = y
+
     
     pdf.line(100, y_pallets_start, 100, y) # vertical middle #1 for pallet section
     pdf.line(150, y_pallets_start, 150, y) # vertical middle #2 for pallet section
@@ -197,7 +197,16 @@ def draw_start(pdf, y, color):
     pdf.line(470, y_pallets_start, 470, y) # vertical middle #5 for pallet section
     pdf.line(520, y_pallets_start, 520, y) # vertical middle #6 for pallet section
     
-    y -= 8
+    y -= 13
+    
+    pdf.setFont("LVLibSans-Bold", 8)
+    pdf.setFillColor("black")
+    pdf.drawString(33, y, f"TOTAL:  pallets/packages: 5  |   Weights: 4000 kg   |  LDM: 2.0   |   Volume: 10 m³")
+    y -= 7
+    pdf.line(30, y, 565, y) # horizontal
+    
+    y_middle = y
+    y -= 10
     
     pdf.setFont("LVLibSans-Bold", 6)
     pdf.setFillColor(color)
@@ -247,8 +256,63 @@ def draw_start(pdf, y, color):
     pdf.line(30, y, 565, y) # horizontal
     y -= 8
     
+    pdf.setFont("LVLibSans-Bold", 6)
+    pdf.setFillColor(color)
+    pdf.drawString(33, y, "21 Established in / on")
+    pdf.drawString(303, y, "Cabotage / references")
+    y -= 7
+    pdf.setFont("LVLibSans", 6)
+    pdf.drawString(33, y, "Établie à / le")
+    y -= 10
+    pdf.setFont("LVLibSans", 8)
+    pdf.setFillColor("black")
+    pdf.drawString(35, y, "01.01.2027 (DD/MM/YYYY)")
+    y -= 10
+    pdf.line(30, y, 565, y) # horizontal
     pdf.line(301, y_middle, 301, y) # vertical centered  after pallet information
+    y -= 8
+        
+    pdf.setFont("LVLibSans-Bold", 6)
+    pdf.setFillColor(color)
+    pdf.drawString(33, y, "Convention clause (Art. 6(1)(k))")
+    y -= 7
+    pdf.setFont("LVLibSans", 6)
+    pdf.setFillColor("black")
+    pdf.drawString(33, y, "This carriage is subject, notwithstanding any clause to the contrary, to the Convention on the Contract for the International Carriage of Goods by Road (CMR). / Ce transport est soumis, nonobstant")
+    y -= 7
+    pdf.drawString(33, y, "toute clause contraire, à la Convention relative au contrat de transport international de marchandises par route (CMR).")
+    y -= 5
+    pdf.line(30, y, 565, y) # horizontal
+    y_bottom = y
+    y -= 8
     
+    pdf.setFont("LVLibSans-Bold", 6)
+    pdf.setFillColor(color)
+    pdf.drawString(33, y, "22 Sender: signature and stamp")
+    pdf.drawString(211, y, "23 Carrier: signature and stamp")
+    pdf.drawString(389, y, "24 Goods received: consignee")
+    y -= 7
+    pdf.setFont("LVLibSans", 6)
+    pdf.drawString(33, y, "Expéditeur")
+    pdf.drawString(211, y, "Transporteur")
+    pdf.drawString(389, y, "Destinataire")
+    y -= 10
+    pdf.setFont("LVLibSans", 6)
+    pdf.setFillColor("black")
+    pdf.drawString(389, y, "Place:")
+    y -= 15
+    pdf.drawString(389, y, "Date of delivery:")
+    y -= 15
+    pdf.drawString(389, y, "Name/surname:")
+    y -= 15
+    pdf.drawString(389, y, "Signature:")
+    y -= 15
+    pdf.drawString(389, y, "Stamp:")
+    y -= 10
+    pdf.line(30, y, 565, y) # horizontal
+    pdf.line(208, y_bottom, 208, y) # vertical signature section line #1
+    pdf.line(386, y_bottom, 386, y) # vertical signature section line #2
+
     pdf.line(30, y_start, 30, y) # vertical left from top
     pdf.line(565, y_start, 565, y) # vertical right  from top
 
